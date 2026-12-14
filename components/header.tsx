@@ -54,7 +54,8 @@ export function Header() {
 
   return (
     <>
-      <header className="z-40 shrink-0 bg-[#5b1220] shadow-[0_2px_12px_rgba(91,18,32,0.35)] dark:bg-[#3d0c16]">
+      <header className="z-40 shrink-0 bg-[#5b1220] shadow-[0_2px_12px_rgba(91,18,32,0.35)] dark:bg-[#3d0c16]"
+        style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4">
           <Link href="/" aria-label="Wicketline home"><Logo /></Link>
           <nav className="ml-6 hidden items-center gap-1 md:flex">

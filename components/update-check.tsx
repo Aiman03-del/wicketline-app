@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 /** In-app update check: compares this build's version with the latest
  *  GitHub Release of wicketline-app and prompts to download the new APK. */
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "1.0.1";
 const RELEASES_API =
   "https://api.github.com/repos/Aiman03-del/wicketline-app/releases/latest";
 export const APK_URL =

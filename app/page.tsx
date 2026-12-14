@@ -3,9 +3,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useStore } from "@/lib/store";
-import { EmptyState, fadeUp, LoadingSkeleton, MatchCard, btnGhost, btnPrimary } from "@/components/ui";
-import { LogoZoom } from "@/components/logo-zoom";
+import { fadeUp, LoadingSkeleton, MatchCard, btnGhost, btnPrimary } from "@/components/ui";
 import { JoinTournamentButton } from "@/components/join-code";
+import { LogoMark } from "@/components/logo";
 
 const HOME_TABS = [
   ["live", "Live now"],
@@ -14,6 +14,16 @@ const HOME_TABS = [
   ["results", "Results"],
 ] as const;
 type HomeTab = (typeof HOME_TABS)[number][0];
+
+function HomeEmpty({ title, hint }: { title: string; hint: string }) {
+  return (
+    <div className="flex flex-col items-center px-6 py-16 text-center sm:py-20">
+      <div className="opacity-70"><LogoMark size={72} /></div>
+      <p className="mt-5 text-lg font-extrabold">{title}</p>
+      <p className="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed text-muted">{hint}</p>
+    </div>
+  );
+}
 
 export default function Home() {
   const { data } = useStore();
@@ -26,59 +36,44 @@ export default function Home() {
   const defaultTab: HomeTab = live.length > 0 ? "live"
     : data.tournaments.length > 0 ? "tournaments"
     : results.length > 0 ? "results"
-    : upcoming.length > 0 ? "upcoming" : "tournaments";
+    : upcoming.length > 0 ? "upcoming" : "live";
   const active = tab ?? defaultTab;
 
   return (
     <div className="mx-auto max-w-5xl px-4">
-      <motion.section {...fadeUp} className="flex items-center gap-4 py-3 md:gap-10 md:py-6">
-        <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-accent">Long pitch · Short pitch</p>
-        <h1 className="mt-1 max-w-2xl text-[26px] font-extrabold leading-[1.1] tracking-tight md:text-5xl">
-          Every match, live on the scoreboard.
-        </h1>
-        <p className="mt-1.5 max-w-xl text-sm leading-snug text-muted">Score ball by ball from your phone. Table, NRR and bracket are automatic.</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Link href="/create" className={btnPrimary}>Start a match</Link>
-          <Link href="/create?tab=tournament" className={btnGhost}>Create tournament</Link>
-          <JoinTournamentButton className={btnGhost} />
-        </div>
-        </div>
-        <div className="hidden shrink-0 sm:block">
-          <LogoZoom size={132} />
-        </div>
-        <div className="shrink-0 sm:hidden">
-          <LogoZoom size={72} />
+      <motion.section {...fadeUp} className="pt-4">
+        <div className="grid grid-cols-2 gap-2.5">
+          <Link href="/create" className={`${btnPrimary} col-span-2 min-h-14 rounded-2xl text-base`}>Start a match</Link>
+          <Link href="/create?tab=tournament" className={`${btnGhost} min-h-13 rounded-2xl`}>Create tournament</Link>
+          <JoinTournamentButton className={`${btnGhost} min-h-13 rounded-2xl`} />
         </div>
       </motion.section>
 
-      {/* One section at a time — no long stacked scroll on the home page. */}
-      <div className="grid grid-cols-4 gap-1 rounded-2xl border border-line bg-surface p-1.5" role="tablist"
+      <div className="mt-5 flex gap-5 overflow-x-auto border-b border-line" role="tablist"
         aria-label="Home sections">
         {HOME_TABS.map(([key, label]) => (
           <button key={key} type="button" role="tab" aria-selected={active === key}
             onClick={() => setTab(key)}
-            className={`relative flex min-h-11 items-center justify-center rounded-xl px-0.5 py-1 text-[11px] font-extrabold leading-none tracking-tight whitespace-nowrap transition sm:px-1 sm:text-sm ${
-              active === key ? "text-white" : "text-muted hover:text-ink"}`}>
+            className={`relative -mb-px flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap pb-2.5 text-sm transition ${
+              active === key ? "font-extrabold text-ink" : "font-semibold text-muted hover:text-ink"}`}>
+            {key === "live" && live.length > 0 && (
+              <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-live" />
+            )}
+            {label}
             {active === key && (
-              <motion.span layoutId="home-pill" className="absolute inset-0 rounded-xl bg-brand"
+              <motion.span layoutId="home-underline"
+                className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-accent"
                 transition={{ type: "spring", stiffness: 420, damping: 34 }} />
             )}
-            <span className="relative flex items-center gap-1.5">
-              {key === "live" && live.length > 0 && (
-                <span className={`h-2 w-2 shrink-0 animate-pulse rounded-full ${active === key ? "bg-white" : "bg-live"}`} />
-              )}
-              {label}
-            </span>
           </button>
         ))}
       </div>
 
-      <section className="py-3" role="tabpanel">
+      <section className="py-4" role="tabpanel">
         {active === "live" && (
           live.length === 0 ? (
-            <EmptyState title="No live matches"
-              hint="Start a match and the live score will appear here." />
+            <HomeEmpty title="No live matches"
+              hint="Matches you start will appear here, ball by ball." />
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
               {live.map((m, i) => <MatchCard key={m.id} match={m} teams={data.teams} index={i} />)}
@@ -87,16 +82,13 @@ export default function Home() {
         )}
 
         {active === "tournaments" && (
-          <>
-          {data.tournaments.length === 0 ? (
-            <EmptyState title="No tournaments yet"
-              hint="Create your first tournament in under a minute, or join one with a room code." />
+          data.tournaments.length === 0 ? (
+            <HomeEmpty title="No tournaments yet"
+              hint="Create a tournament, or join one with a room code." />
           ) : (
             <>
               <div className="mb-3 flex items-center justify-end">
-                <Link href="/tournaments" className="flex items-center gap-1 text-sm font-bold text-brand">
-                  View all
-                </Link>
+                <Link href="/tournaments" className="text-sm font-bold text-brand">View all</Link>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 {data.tournaments.map((t, i) => {
@@ -126,13 +118,12 @@ export default function Home() {
                 })}
               </div>
             </>
-          )}
-          </>
+          )
         )}
 
         {active === "upcoming" && (
           upcoming.length === 0 ? (
-            <EmptyState title="No upcoming matches"
+            <HomeEmpty title="No upcoming matches"
               hint="Fixtures you create will wait for you here." />
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
@@ -143,7 +134,7 @@ export default function Home() {
 
         {active === "results" && (
           results.length === 0 ? (
-            <EmptyState title="No results yet"
+            <HomeEmpty title="No results yet"
               hint="Finished matches and their results will appear here." />
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
